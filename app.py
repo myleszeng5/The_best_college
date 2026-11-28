@@ -146,12 +146,12 @@ def init_db():
 def create_admin():
     con = db()
     admin = con.execute(
-        "SELECT id FROM users WHERE email = ?",
-        (ADMIN_EMAIL,)
+        "SELECT id FROM users WHERE email = ?", (ADMIN_EMAIL,)
     ).fetchone()
 
+    password = os.environ.get("ADMIN_PASSWORD")
+
     if not admin:
-        password = os.environ.get("ADMIN_PASSWORD")
         if not password:
             print("ERREUR: Mets ADMIN_PASSWORD dans .env ou Render")
             con.close()
@@ -160,25 +160,29 @@ def create_admin():
             print("ADMIN_PASSWORD trop court, 10 min.")
             con.close()
             return
-
         con.execute("""
             INSERT INTO users
             (fullname, username, email, password, role, status)
             VALUES (?, ?, ?, ?, 'admin', 'active')
         """, (
-            "Administrateur",
-            "MylesAdmin",
-            ADMIN_EMAIL,
-            generate_password_hash(password)
+            "Administrateur", "MylesAdmin", ADMIN_EMAIL,
+            generate_password_hash(password),
         ))
-        con.commit()
         print("Compte administrateur créé.")
     else:
-        con.execute("""
-            UPDATE users SET role = 'admin', status = 'active'
-            WHERE email = ?
-        """, (ADMIN_EMAIL,))
-        con.commit()
+        # 👇 NOUVEAU : si ADMIN_PASSWORD est défini, on met à jour le mot de passe
+        if password and len(password) >= 10:
+            con.execute("""
+                UPDATE users
+                SET password = ?, role = 'admin', status = 'active'
+                WHERE email = ?
+            """, (generate_password_hash(password), ADMIN_EMAIL))
+            print("Mot de passe admin mis à jour depuis ADMIN_PASSWORD.")
+        else:
+            con.execute("""
+                UPDATE users SET role='admin', status='active' WHERE email=?
+            """, (ADMIN_EMAIL,))
+    con.commit()
     con.close()
 
 # =====================================================
