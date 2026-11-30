@@ -1,5 +1,5 @@
 """
-INSTITUT THE BEST COLLEGE — Plateforme scolaire
+The Best College — Plateforme scolaire
 Fichier unique : app.py
 Développement : VSCodroid / Termux — Hébergement : Render
 
@@ -88,6 +88,8 @@ def load_secret_key() -> str:
 
 
 app = Flask(__name__)
+from werkzeug.middleware.proxy_fix import ProxyFix
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 app.config["SECRET_KEY"] = load_secret_key()
 app.config["MAX_CONTENT_LENGTH"] = 40 * 1024 * 1024
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=7)
@@ -1311,7 +1313,14 @@ BASE_HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}INSTITUT THE BEST COLLEGE{% endblock %}</title>
+<title>{% block title %}The Best College{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='photo.jpg') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='photo.jpg') }}">
+<meta property="og:site_name" content="The Best College">
+<meta property="og:title" content="The Best College">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{{ url_for('static', filename='photo.jpg', _external=True) }}">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1432,12 +1441,26 @@ tr:hover td{background:var(--gray)}
 .wizard-panel h2{margin-top:0}
 .required{color:var(--danger);margin-left:2px}
 .recap{background:var(--gray);border-radius:8px;padding:12px;margin-bottom:12px;font-size:14px}
+
+/* Splash logo et logo de marque */
+#splash{position:fixed;inset:0;background:#fff;z-index:9999;display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+#splash img{width:170px;height:170px;object-fit:contain;animation:pop .8s ease}
+#splash.hide{opacity:0;pointer-events:none}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.brand img{width:40px;height:40px;object-fit:contain;border-radius:6px}
 </style>
 </head>
 <body>
+<div id="splash"><img src="{{ url_for('static', filename='photo.jpg') }}" alt="The Best College"></div>
+<script>
+window.addEventListener('load',function(){
+  setTimeout(function(){document.getElementById('splash').classList.add('hide')},1000);
+});
+setTimeout(function(){var s=document.getElementById('splash');if(s){s.classList.add('hide')}},4000);
+</script>
 <header class="topbar">
   <div class="nav-wrap">
-    <a href="{{ url_for('home') }}" class="brand"><span class="dot"></span>BEST COLLEGE</a>
+    <a href="{{ url_for('home') }}" class="brand"><img src="{{ url_for('static', filename='photo.jpg') }}" alt="Logo">The Best College</a>
     <nav class="links">
       <a href="{{ url_for('home') }}">Accueil</a>
       <a href="{{ url_for('about') }}">Présentation</a>
@@ -1468,16 +1491,16 @@ tr:hover td{background:var(--gray)}
   {% endwith %}
   {% block content %}{% endblock %}
 </main>
-<footer>INSTITUT THE BEST COLLEGE &middot; République Démocratique du Congo</footer>
+<footer>The Best College &middot; République Démocratique du Congo</footer>
 </body>
 </html>
 """
 
 HOME_HTML = r"""{% extends "base.html" %}
-{% block title %}Accueil — BEST COLLEGE{% endblock %}
+{% block title %}Accueil — The Best College{% endblock %}
 {% block content %}
 <section class="hero">
-  <h1>Bienvenue à BEST COLLEGE</h1>
+  <h1>Bienvenue à The Best College</h1>
   <p>Soumettez votre demande d'inscription en ligne, suivez son traitement et accédez à
   votre espace scolaire depuis un téléphone ou un ordinateur.</p>
   <div class="btn-row" style="margin-top:16px">
@@ -1512,12 +1535,12 @@ HOME_HTML = r"""{% extends "base.html" %}
 """
 
 ABOUT_HTML = r"""{% extends "base.html" %}
-{% block title %}Présentation — BEST COLLEGE{% endblock %}
+{% block title %}Présentation — The Best College{% endblock %}
 {% block content %}
 <h1>Présentation de l'établissement</h1>
 <div class="card">
   <h2>Notre mission</h2>
-  <p>BEST COLLEGE est un établissement scolaire de la République Démocratique du Congo
+  <p>The Best College est un établissement scolaire de la République Démocratique du Congo
   tourné vers l'excellence académique et le développement personnel des élèves. Notre
   portail numérique permet aux familles de soumettre une demande d'inscription en ligne
   et de suivre son traitement, tout en offrant aux élèves un espace personnel pour
@@ -1539,7 +1562,7 @@ ABOUT_HTML = r"""{% extends "base.html" %}
 """
 
 CONDITIONS_HTML = r"""{% extends "base.html" %}
-{% block title %}Conditions d'admission — BEST COLLEGE{% endblock %}
+{% block title %}Conditions d'admission — The Best College{% endblock %}
 {% block content %}
 <h1>Conditions d'admission</h1>
 <div class="card">
@@ -1572,13 +1595,13 @@ CONDITIONS_HTML = r"""{% extends "base.html" %}
 """
 
 CONTACT_HTML = r"""{% extends "base.html" %}
-{% block title %}Contact — BEST COLLEGE{% endblock %}
+{% block title %}Contact — The Best College{% endblock %}
 {% block content %}
 <h1>Contact</h1>
 <div class="card">
   <p class="muted">Coordonnées officielles à confirmer par l'établissement.</p>
   <div class="kv">
-    <div class="k">Établissement</div><div>BEST COLLEGE</div>
+    <div class="k">Établissement</div><div>The Best College</div>
     <div class="k">Adresse</div><div>République Démocratique du Congo</div>
     <div class="k">Téléphone</div><div>—</div>
     <div class="k">Email</div><div>—</div>
@@ -1597,7 +1620,7 @@ CONTACT_HTML = r"""{% extends "base.html" %}
 """
 
 ANNOUNCEMENTS_HTML = r"""{% extends "base.html" %}
-{% block title %}Annonces — BEST COLLEGE{% endblock %}
+{% block title %}Annonces — The Best College{% endblock %}
 {% block content %}
 <h1>Annonces de l'établissement</h1>
 {% if announcements %}
@@ -1618,7 +1641,7 @@ ANNOUNCEMENTS_HTML = r"""{% extends "base.html" %}
 """
 
 LOGIN_HTML = r"""{% extends "base.html" %}
-{% block title %}Connexion — BEST COLLEGE{% endblock %}
+{% block title %}Connexion — The Best College{% endblock %}
 {% block content %}
 <div class="card" style="max-width:440px;margin:20px auto">
   <h1 style="margin-bottom:14px">Connexion</h1>
@@ -1642,7 +1665,7 @@ LOGIN_HTML = r"""{% extends "base.html" %}
 """
 
 REGISTER_HTML = r"""{% extends "base.html" %}
-{% block title %}Créer un compte — BEST COLLEGE{% endblock %}
+{% block title %}Créer un compte — The Best College{% endblock %}
 {% block content %}
 <div class="card" style="max-width:640px;margin:0 auto">
   <h1>Créer un compte élève (accès rapide)</h1>
@@ -1705,7 +1728,7 @@ REGISTER_HTML = r"""{% extends "base.html" %}
 """
 
 INSCRIPTION_HTML = r"""{% extends "base.html" %}
-{% block title %}Inscription en ligne — BEST COLLEGE{% endblock %}
+{% block title %}Inscription en ligne — The Best College{% endblock %}
 {% block content %}
 <h1>Inscription en ligne</h1>
 <p class="muted">Les champs marqués d'une étoile <span class="required">*</span> sont obligatoires.</p>
@@ -1925,11 +1948,11 @@ INSCRIPTION_HTML = r"""{% extends "base.html" %}
 """
 
 INSCRIPTION_CONFIRMATION_HTML = r"""{% extends "base.html" %}
-{% block title %}Demande envoyée — BEST COLLEGE{% endblock %}
+{% block title %}Demande envoyée — The Best College{% endblock %}
 {% block content %}
 <div class="card" style="max-width:680px;margin:20px auto">
   <h1>Demande reçue</h1>
-  <p>Merci. Votre demande d'inscription à BEST COLLEGE a bien été reçue. Veuillez conserver
+  <p>Merci. Votre demande d'inscription à The Best College a bien été reçue. Veuillez conserver
   votre numéro de référence pour le suivi de votre dossier.</p>
   <div class="recap" style="font-size:16px;text-align:center;padding:18px">
     <div class="muted" style="margin-bottom:6px">Numéro de référence</div>
@@ -1954,7 +1977,7 @@ INSCRIPTION_CONFIRMATION_HTML = r"""{% extends "base.html" %}
 """
 
 SUIVI_HTML = r"""{% extends "base.html" %}
-{% block title %}Suivi de demande — BEST COLLEGE{% endblock %}
+{% block title %}Suivi de demande — The Best College{% endblock %}
 {% block content %}
 <h1>Suivi de demande</h1>
 <div class="card" style="max-width:640px">
@@ -2636,7 +2659,7 @@ ADMIN_MODERATION_HTML = r"""{% extends "base.html" %}
 """
 
 STUDENT_DASHBOARD_HTML = r"""{% extends "base.html" %}
-{% block title %}Mon espace — BEST COLLEGE{% endblock %}
+{% block title %}Mon espace — The Best College{% endblock %}
 {% block content %}
 <h1>Bonjour, {{ student['full_name'] or student['username'] }}</h1>
 <div class="grid grid-3" style="margin-bottom:18px">
@@ -2671,7 +2694,7 @@ STUDENT_DASHBOARD_HTML = r"""{% extends "base.html" %}
 """
 
 STUDENT_PROFILE_HTML = r"""{% extends "base.html" %}
-{% block title %}Mon profil — BEST COLLEGE{% endblock %}
+{% block title %}Mon profil — The Best College{% endblock %}
 {% block content %}
 <h1>Mon profil</h1>
 <div class="card">
@@ -2691,7 +2714,7 @@ STUDENT_PROFILE_HTML = r"""{% extends "base.html" %}
 """
 
 STUDENT_GRADES_HTML = r"""{% extends "base.html" %}
-{% block title %}Mes notes — BEST COLLEGE{% endblock %}
+{% block title %}Mes notes — The Best College{% endblock %}
 {% block content %}
 <h1>Mes notes</h1>
 {% if grades %}
@@ -2719,7 +2742,7 @@ STUDENT_GRADES_HTML = r"""{% extends "base.html" %}
 """
 
 COMMUNITY_HTML = r"""{% extends "base.html" %}
-{% block title %}Communauté — BEST COLLEGE{% endblock %}
+{% block title %}Communauté — The Best College{% endblock %}
 {% block content %}
 <h1>Communauté scolaire</h1>
 <div class="card">

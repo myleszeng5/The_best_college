@@ -1,0 +1,10 @@
+.logo{
+    cursor :pointer;
+    background :black;
+    height : 45px;
+    width : 45px;
+    color:blanchedalmond;
+}
+body{
+    background:red;
+}

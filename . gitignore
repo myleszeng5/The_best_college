@@ -1,5 +1,0 @@
-.env
-.secret_key
-__pycache__/
-school.db
-static/uploads/
