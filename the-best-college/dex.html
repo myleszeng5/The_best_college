@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Logo</title>
+    <style>
+     body {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: black;
+    }
+    .logo {
+        font-size: 48px;
+        font-weight: bold;
+        color: white;
+        transition: color 0.5s; /* Pour que ça change en douceur */
+        text-shadow: 2px 2px 10px rgba(255,255,255,0.3);
+    }
+</style>
+</head>
+<body>
+    
+    <div class="logo">My Logo</div>
+    <script>    
+        let logo = document.querySelector('.logo');
+        let colors = ['#FF0000', '#08FF00', '#0000FF', '#FFFF00', '#FF6797', '#00FFFF'];    
+        let currentColorIndex = 0;
+
+        // Le moteur qui change la couleur toutes les 1 seconde
+        setInterval(() => {
+            logo.style.color = colors[currentColorIndex];
+            currentColorIndex++;
+            // Quand on arrive à la fin, on recommence à 0
+            if (currentColorIndex >= colors.length) {
+                currentColorIndex = 0;
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
